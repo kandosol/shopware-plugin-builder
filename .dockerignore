@@ -1,0 +1,8 @@
+.git
+node_modules
+php/vendor
+dist
+test
+README.md
+example/*/src/Resources/public/administration
+example/*/src/Resources/app/storefront/dist

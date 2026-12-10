@@ -1,0 +1,17 @@
+{
+  "name": "shopware-plugin-builder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Docker image that builds Shopware plugin Administration and Storefront JS in seconds, with a CLI and an MCP server.",
+  "type": "module",
+  "bin": { "swb": "bin/swb.js" },
+  "scripts": {
+    "test": "node --test test/unit/",
+    "test:e2e": "bash test/e2e.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "^4.0.0"
+  },
+  "engines": { "node": ">=20" }
+}

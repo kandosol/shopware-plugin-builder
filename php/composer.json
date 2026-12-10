@@ -1,0 +1,4 @@
+{
+    "require": { "composer/semver": "^3.4" },
+    "config": { "optimize-autoloader": true }
+}

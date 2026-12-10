@@ -1,0 +1,17 @@
+{
+    "name": "kando/swb-example",
+    "description": "Example plugin for the Shopware plugin builder: one Administration and one Storefront script.",
+    "version": "1.0.0",
+    "type": "shopware-platform-plugin",
+    "license": "MIT",
+    "require": {
+        "shopware/core": "~6.7.0"
+    },
+    "autoload": {
+        "psr-4": { "SwbExample\\": "src/" }
+    },
+    "extra": {
+        "shopware-plugin-class": "SwbExample\\SwbExample",
+        "label": { "de-DE": "Plugin-Builder Beispiel", "en-GB": "Plugin builder example" }
+    }
+}

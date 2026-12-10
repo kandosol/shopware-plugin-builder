@@ -1,0 +1,6 @@
+node_modules/
+php/vendor/
+dist/
+example/*/src/Resources/public/administration/
+example/*/src/Resources/app/storefront/dist/
+test/tmp/
