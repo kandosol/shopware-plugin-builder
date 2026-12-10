@@ -56,8 +56,12 @@ if [[ -z ${SKIP_STOCK:-} ]]; then
 fi
 grep -q 'swb-example.js' "$OUT/swb.md5" || { echo "storefront JS missing"; exit 1; }
 grep -q 'administration/assets/swb-example' "$OUT/swb.md5" || { echo "admin JS missing"; exit 1; }
-owner=$(stat -c %u "$WORK/SwbExample/src/Resources/app/storefront/dist")
-[[ $owner == "$(id -u)" ]] || { echo "outputs owned by uid $owner, expected $(id -u)"; exit 1; }
+no_root_files() {
+  local left
+  left=$(find "$WORK" -user 0 | head -5)
+  [[ -z $left ]] || { echo "files left owned by root:"; echo "$left"; exit 1; }
+}
+no_root_files
 
 timed "builder, second build" swb build SwbExample
 sed -i "s/Hello from SwbExample/Hello again $$/" "$WORK/SwbExample/src/Resources/app/storefront/src/hello-plugin/hello-plugin.plugin.js"
@@ -68,10 +72,28 @@ grep -rq "admin script loaded $$" "$WORK/SwbExample/src/Resources/public/adminis
 timed "builder, no cache volume" swb_novol build SwbExample
 
 timed "package as ZIP" swb package SwbExample
-ls "$WORK"/dist/SwbExample*.zip >/dev/null
+zip=$(ls "$WORK"/dist/SwbExample*.zip)
+unzip -l "$zip" | grep -q 'src/Resources/public/administration/assets/swb-example' || { echo "ZIP lacks admin JS"; exit 1; }
+unzip -l "$zip" | grep -q 'src/Resources/app/storefront/dist/storefront/js/swb-example/swb-example.js' || { echo "ZIP lacks storefront JS"; exit 1; }
+timed "validate" bash -c "docker run --rm -v '$WORK:/ext' -v '$VOL:/cache' '$IMAGE' validate SwbExample || true"
+no_root_files
 
 echo "== MCP"
 node test/mcp-smoke.mjs "$IMAGE" "$WORK" "$VOL" | tee -a "$OUT/timings.txt"
+
+if [[ -n ${TEST_OTHER_CONSTRAINT:-} ]]; then
+  # Byte-for-byte check for another Shopware line, e.g. TEST_OTHER_CONSTRAINT='~6.6.0'
+  echo "== equivalence for $TEST_OTHER_CONSTRAINT"
+  fresh_example
+  printf "build:\n  shopwareVersionConstraint: '%s'\n" "$TEST_OTHER_CONSTRAINT" > "$WORK/SwbExample/.shopware-extension.yml"
+  timed "plain shopware-cli, $TEST_OTHER_CONSTRAINT" docker run --rm -v "$WORK:/ext" "$STOCK" extension build /ext/SwbExample
+  outputs > "$OUT/stock-other.md5"
+  docker run --rm -v "$WORK/SwbExample:/p" alpine rm -rf /p/src/Resources/public /p/src/Resources/app/storefront/dist
+  timed "builder, $TEST_OTHER_CONSTRAINT, first (prepares)" swb build SwbExample
+  outputs > "$OUT/swb-other.md5"
+  diff "$OUT/stock-other.md5" "$OUT/swb-other.md5" && echo "output identical for $TEST_OTHER_CONSTRAINT"
+  timed "builder, $TEST_OTHER_CONSTRAINT, second" swb build SwbExample
+fi
 
 if [[ -n ${PREPARE_VERSION:-} ]]; then
   timed "build against $PREPARE_VERSION, first time" swb build SwbExample --version "$PREPARE_VERSION"

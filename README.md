@@ -6,20 +6,22 @@ A Docker image that builds the Administration and Storefront JavaScript of a Sho
 - **Caching.** Only the plugin's own Administration code is built, the Storefront core bundle is skipped, and webpack keeps a filesystem cache in the volume. A repeat build only compiles what changed.
 - **An MCP server**, so an AI agent can build, pack and validate plugins.
 
-The built files are the same as from plain shopware-cli: `test/e2e.sh` compares them byte for byte.
+The built files are the same as from plain shopware-cli: `test/e2e.sh` compares them byte for byte (checked for Shopware 6.7 and 6.6). If no matching release is found, the plugin is an app, or preparing a version fails, it falls back to plain shopware-cli.
 
-Measured on a laptop (Ryzen 7 PRO 5850U, 16 GB RAM) on 2026-12-10 with `test/e2e.sh` (example plugin with one Administration and one Storefront script):
+Measured on a laptop (Ryzen 7 PRO 5850U, 16 GB RAM) on 2026-12-10 with `test/e2e.sh`, single runs (example plugin with one Administration and one Storefront script):
 
 | Run | Time |
 |---|---|
-| plain `shopware-cli extension build` (official image) | 239.5 s |
-| builder, first build with a new cache volume | 24.2 s |
-| builder, second build | 6.1 s |
-| builder, after changing the Administration and Storefront JS | 8.7 s |
-| builder, without a cache volume | 33.0 s |
+| plain `shopware-cli extension build` (official image) | 186.9 s |
+| builder, first build with a new cache volume | 19.6 s |
+| builder, second build | 4.6 s |
+| builder, after changing the Administration and Storefront JS | 5.0 s |
+| builder, without a cache volume | 15.4 s |
 | builder, first build against a version not in the image (6.7.1.0, prepared into the volume) | 69.6 s |
 | the same version, second build | 6.3 s |
-| `package` (build + ZIP; shopware-cli packs from a temp copy, so the webpack cache does not apply) | 40.3 s |
+| Shopware 6.6 (`~6.6.0`): plain shopware-cli / builder first build / second build | 95.3 s / 48.7 s / 4.8 s |
+| `validate` (shopware-cli extension validate, unchanged) | 41.3 s |
+| `package` (build + ZIP; shopware-cli packs from a temp copy, so the webpack cache does not apply) | 24.2 s |
 
 Image: 981 MB download, 3.9 GB unpacked.
 
@@ -52,7 +54,7 @@ docker run --rm -v "${PWD}:/ext" <IMAGE> shopware-cli <args>                    
 
 ### Which Shopware version
 
-The same rule as shopware-cli: the lowest stable release that matches `build.shopware_version_constraint` in `.shopware-extension.yml`, otherwise `shopware/core` in `composer.json`. `~6.7.0` builds against 6.7.0.0, which is in the image. Another version is cloned and prepared once into the cache volume (a few minutes, needs internet) and is fast from then on. `--version 6.7.5.0` overrides the choice.
+The same rule as shopware-cli: the lowest stable release that matches `build.shopwareVersionConstraint` in `.config/shopware-extension.yml` (or `.shopware-extension.yml`), otherwise `shopware/core` in `composer.json`. `~6.7.0` builds against 6.7.0.0, which is in the image. Another version is cloned and prepared once into the cache volume (a few minutes, needs internet) and is fast from then on. `--version 6.7.5.0` overrides the choice.
 
 ### MCP server
 

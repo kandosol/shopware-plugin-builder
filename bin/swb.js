@@ -45,7 +45,7 @@ async function main(argv) {
             let ok = true;
             for (const p of args) {
                 const r = await build(p, { version, onLine: print });
-                print(`${r.ok ? 'OK' : 'FAILED'}: ${p} against Shopware ${r.version} in ${r.seconds} s${r.cached ? ' (cached)' : r.prepared ? ' (prepared now)' : ' (no cache)'}`);
+                print(`${r.ok ? 'OK' : 'FAILED'}: ${p} against ${r.version ? `Shopware ${r.version}` : 'plain shopware-cli'} in ${r.seconds} s${r.cached ? ' (cached)' : r.prepared ? ' (prepared now)' : ' (no cache)'}`);
                 ok &&= r.ok;
             }
             return ok ? 0 : 1;

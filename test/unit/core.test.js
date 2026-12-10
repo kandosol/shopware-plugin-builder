@@ -21,8 +21,11 @@ test('reads the constraint from composer.json', () => {
 test('.shopware-extension.yml build constraint wins over composer.json', () => {
     const d = tmp();
     fs.writeFileSync(path.join(d, 'composer.json'), JSON.stringify({ require: { 'shopware/core': '~6.6.0 || ~6.7.0' } }));
-    fs.writeFileSync(path.join(d, '.shopware-extension.yml'), "build:\n  shopware_version_constraint: '~6.7.2'\n");
+    fs.writeFileSync(path.join(d, '.shopware-extension.yml'), "build:\n  shopwareVersionConstraint: '~6.7.2'\n");
     assert.equal(readConstraint(d), '~6.7.2');
+    fs.mkdirSync(path.join(d, '.config'));
+    fs.writeFileSync(path.join(d, '.config/shopware-extension.yml'), 'build:\n  shopwareVersionConstraint: "~6.6.0" # older line\n');
+    assert.equal(readConstraint(d), '~6.6.0', '.config/ file comes first');
 });
 
 test('missing or broken composer.json gives a clear error', () => {
