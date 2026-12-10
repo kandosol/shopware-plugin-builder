@@ -33,6 +33,10 @@ COPY bin/ bin/
 RUN chmod +x bin/swb.js && ln -s /opt/swb/bin/swb.js /usr/local/bin/swb \
     && mkdir -p /cache /ext && chmod 1777 /cache
 
+LABEL org.opencontainers.image.source="https://github.com/kandosol/shopware-plugin-builder" \
+      org.opencontainers.image.description="Builds Shopware plugin Administration and Storefront JS in seconds, with CLI and MCP server" \
+      org.opencontainers.image.licenses="MIT"
+
 WORKDIR /ext
 ENTRYPOINT ["/usr/local/bin/swb"]
 CMD ["help"]

@@ -30,7 +30,7 @@ Image: 981 MB download, 3.9 GB unpacked.
 Open a terminal in the folder that contains your plugin folder:
 
 ```bash
-docker run --rm -v "${PWD}:/ext" -v swb-cache:/cache <IMAGE> build MyPlugin
+docker run --rm -v "${PWD}:/ext" -v swb-cache:/cache ghcr.io/kandosol/shopware-plugin-builder build MyPlugin
 ```
 
 `${PWD}` works in bash, zsh and PowerShell. The volume `swb-cache` keeps the webpack cache and extra Shopware versions between runs; without it every run starts cold. The container runs as root and hands the files it creates back to the owner of your plugin folder, so no `-u` is needed.
@@ -45,11 +45,11 @@ Output, like plain shopware-cli:
 More commands:
 
 ```bash
-docker run --rm -v "${PWD}:/ext" -v swb-cache:/cache <IMAGE> package MyPlugin    # build + ZIP in dist/
-docker run --rm -v "${PWD}:/ext" -v swb-cache:/cache <IMAGE> validate MyPlugin   # shopware-cli extension validate
-docker run --rm -v swb-cache:/cache <IMAGE> versions                             # prepared Shopware versions
-docker run --rm -v swb-cache:/cache <IMAGE> prepare 6.7.5.0                      # prepare a version ahead of time
-docker run --rm -v "${PWD}:/ext" <IMAGE> shopware-cli <args>                     # plain shopware-cli
+docker run --rm -v "${PWD}:/ext" -v swb-cache:/cache ghcr.io/kandosol/shopware-plugin-builder package MyPlugin    # build + ZIP in dist/
+docker run --rm -v "${PWD}:/ext" -v swb-cache:/cache ghcr.io/kandosol/shopware-plugin-builder validate MyPlugin   # shopware-cli extension validate
+docker run --rm -v swb-cache:/cache ghcr.io/kandosol/shopware-plugin-builder versions                             # prepared Shopware versions
+docker run --rm -v swb-cache:/cache ghcr.io/kandosol/shopware-plugin-builder prepare 6.7.5.0                      # prepare a version ahead of time
+docker run --rm -v "${PWD}:/ext" ghcr.io/kandosol/shopware-plugin-builder shopware-cli <args>                     # plain shopware-cli
 ```
 
 ### Which Shopware version
@@ -61,7 +61,7 @@ The same rule as shopware-cli: the lowest stable release that matches `build.sho
 The image speaks MCP over stdio. Add it to Claude Code, run from the folder above your plugins:
 
 ```bash
-claude mcp add shopware-builder -- docker run -i --rm -v "${PWD}:/ext" -v swb-cache:/cache <IMAGE> mcp
+claude mcp add shopware-builder -- docker run -i --rm -v "${PWD}:/ext" -v swb-cache:/cache ghcr.io/kandosol/shopware-plugin-builder mcp
 ```
 
 Tools:
@@ -103,4 +103,4 @@ Unit tests alone: `docker run --rm -v "$PWD/test:/opt/swb/test" --entrypoint nod
 
 The image contains Shopware's source code (MIT) and the npm packages of its Administration and Storefront, each under its own license.
 
-License: to be decided before the first public release.
+MIT licensed (see LICENSE), free to use. Made by [Kando](https://kandosolutions.de/Werkzeuge/Shopware-Plugin-Builder/), David Kan. Not affiliated with shopware AG; Shopware is a trademark of shopware AG.
