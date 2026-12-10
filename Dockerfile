@@ -5,7 +5,7 @@ FROM ghcr.io/shopware/shopware-cli:0.22.1
 # Shopware versions prepared inside the image. Others are prepared on first use in /cache.
 ARG SHOPWARE_VERSIONS="6.7.0.0"
 
-ENV SWB_BAKED_DIR=/opt/shopware \
+ENV SWB_BAKED_DIR=/opt \
     SWB_CACHE_DIR=/cache \
     SWB_WORKSPACE=/ext \
     NPM_CONFIG_UPDATE_NOTIFIER=false
@@ -26,7 +26,7 @@ COPY lib/core.js lib/prepare-worker.js lib/
 # Release list for resolving version constraints offline (refreshed at runtime when needed).
 RUN node -e "fetch('https://repo.packagist.org/p2/shopware/core.json').then(r=>r.json()).then(d=>require('fs').writeFileSync('shopware-versions.json',JSON.stringify(d.packages['shopware/core'].map(p=>p.version_normalized))))"
 
-RUN for v in $SHOPWARE_VERSIONS; do node lib/prepare-worker.js "$v" "/opt/shopware/$v" || exit 1; done
+RUN for v in $SHOPWARE_VERSIONS; do node lib/prepare-worker.js "$v" "/opt/shopware-$v" || exit 1; done
 
 COPY lib/mcp.js lib/
 COPY bin/ bin/

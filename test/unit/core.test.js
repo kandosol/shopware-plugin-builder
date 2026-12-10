@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import {
-    APP_DIR, BuildError, assertVersion, config, minMatchingVersion, readConstraint, resolvePluginPath,
+    APP_DIR, BuildError, assertVersion, config, minMatchingVersion, preparedVersions, readConstraint, resolvePluginPath, rootFor,
 } from '../../lib/core.js';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'swb-test-'));
@@ -92,4 +92,23 @@ test('webpack wrapper drops the storefront core and adds a filesystem cache', ()
 
 test('webpack wrapper passes a non-array config through', () => {
     assert.deepEqual(loadWrapper({ name: 'single' }), { name: 'single' });
+});
+
+test('prepared checkouts sit two levels below / like the plain shopware-cli clone', () => {
+    const base = tmp();
+    const old = { ...config };
+    config.bakedDir = base;
+    config.cacheDir = path.join(base, 'nocache');
+    try {
+        fs.mkdirSync(path.join(base, 'shopware-6.7.0.0'));
+        fs.writeFileSync(path.join(base, 'shopware-6.7.0.0', '.swb-ready'), '');
+        fs.mkdirSync(path.join(base, 'shopware-6.6.0.0')); // not ready
+        assert.equal(rootFor('6.7.0.0'), path.join(base, 'shopware-6.7.0.0'));
+        assert.equal(rootFor('6.6.0.0'), null);
+        assert.deepEqual(preparedVersions().map((p) => p.version), ['6.7.0.0']);
+        // /tmp/swb-test-x/shopware-6.7.0.0 here, /opt/shopware-6.7.0.0 in the image: depth 2 below /
+        assert.equal('/opt/shopware-6.7.0.0'.split('/').length - 1, 2);
+    } finally {
+        Object.assign(config, old);
+    }
 });

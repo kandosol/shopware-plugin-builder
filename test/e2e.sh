@@ -81,6 +81,19 @@ no_root_files
 echo "== MCP"
 node test/mcp-smoke.mjs "$IMAGE" "$WORK" "$VOL" | tee -a "$OUT/timings.txt"
 
+if [[ -z ${SKIP_STOCK:-} ]]; then
+  # esbuild mode (no Shopware clone): file names carry a hash of paths relative to the cwd
+  echo "== equivalence with esbuild enabled"
+  fresh_example
+  printf 'build:\n  zip:\n    assets:\n      enable_es_build_for_admin: true\n      enable_es_build_for_storefront: true\n' > "$WORK/SwbExample/.shopware-extension.yml"
+  timed "plain shopware-cli, esbuild" docker run --rm -v "$WORK:/ext" "$STOCK" extension build /ext/SwbExample
+  outputs > "$OUT/stock-esbuild.md5"
+  docker run --rm -v "$WORK/SwbExample:/p" alpine rm -rf /p/src/Resources/public /p/src/Resources/app/storefront/dist
+  timed "builder, esbuild" swb build SwbExample
+  outputs > "$OUT/swb-esbuild.md5"
+  diff "$OUT/stock-esbuild.md5" "$OUT/swb-esbuild.md5" && echo "output identical with esbuild"
+fi
+
 if [[ -n ${TEST_OTHER_CONSTRAINT:-} ]]; then
   # Byte-for-byte check for another Shopware line, e.g. TEST_OTHER_CONSTRAINT='~6.6.0'
   echo "== equivalence for $TEST_OTHER_CONSTRAINT"
